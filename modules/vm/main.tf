@@ -125,9 +125,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
 }
 
 resource "proxmox_virtual_environment_acl" "admin_acl" {
-  for_each = { for user in var.admins : user.username => user }
+  for_each = toset(flatten([for user in var.admins : user.user_ids]))
 
-  user_id = each.value.username
+  user_id = each.value
   role_id = "VMUser"
   path    = "/vms/${proxmox_virtual_environment_vm.vm.vm_id}"
 }

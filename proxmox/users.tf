@@ -29,12 +29,20 @@ resource "proxmox_virtual_environment_user" "member" {
   user_id  = "${each.key}@ldap"
 }
 
-// add pve username to user object
+resource "proxmox_virtual_environment_user" "member_oidc" {
+  for_each = var.users
+  user_id  = "${each.key}@c-base"
+}
+
+// add pve user ids to user object
 locals {
   users = {
     for name, user in var.users : name => {
-      username = proxmox_virtual_environment_user.member[name].user_id
-      ssh_key  = user.ssh_key
+      user_ids = [
+        proxmox_virtual_environment_user.member[name].user_id,
+        proxmox_virtual_environment_user.member_oidc[name].user_id,
+      ]
+      ssh_key = user.ssh_key
     }
   }
 }

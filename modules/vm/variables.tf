@@ -79,7 +79,7 @@ variable "clone" {
 
 variable "admins" {
   type = list(object({
-    username = string
+    user_ids = list(string)
     ssh_key  = string
   }))
   validation {
